@@ -853,15 +853,27 @@ builtins.input = mock_input
                 }
                 
                 if (isPracticeTab) {
-                    // 성공 시 다음 단계 해제
-                    if (currentLessonId === unlockedLessonId && currentLessonId < lessons.length) {
-                        unlockedLessonId++;
-                        renderSidebar(); 
-                        showMessage(`🎉 성공! 다음 단원('${lessons[currentLessonId].title}')이 잠금 해제되었습니다.`);
-                    } else if (currentLessonId === lessons.length) {
-                        showMessage("성공! 🎉 단원의 모든 연습을 훌륭하게 마치셨습니다!");
+                    const lesson = lessons.find(l => l.id === currentLessonId);
+                    const practice = lesson.practices[currentPracticeIndex];
+                    
+                    // 출력 결과가 문제의 예상 결과와 일치하는지 확인 (공백 및 줄바꿈 정리 후 비교)
+                    const actualOutputStr = outputText.trim();
+                    const expectedOutputStr = practice.expectedOutput.trim();
+
+                    if (actualOutputStr === expectedOutputStr) {
+                        // 성공 시 다음 단계 해제
+                        if (currentLessonId === unlockedLessonId && currentLessonId < lessons.length) {
+                            unlockedLessonId++;
+                            renderSidebar(); 
+                            showMessage(`🎉 성공! 다음 단원('${lessons[currentLessonId].title}')이 잠금 해제되었습니다.`);
+                        } else if (currentLessonId === lessons.length) {
+                            showMessage("성공! 🎉 단원의 모든 연습을 훌륭하게 마치셨습니다!");
+                        } else {
+                            showMessage("성공적으로 실행되었습니다!");
+                        }
                     } else {
-                        showMessage("성공적으로 실행되었습니다!");
+                        // 출력 결과가 다를 때
+                        showMessage("결과가 예상 출력과 다릅니다. 코드를 다시 확인해보세요.", true);
                     }
                 }
 
